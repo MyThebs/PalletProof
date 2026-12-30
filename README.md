@@ -19,7 +19,7 @@ PalletProof 在浏览器内按相对路径核对两个文件夹。尺寸相同�
 
 ## TOS 7 测试包
 
-当前为**开发者测试版**。已做本地浏览器、服务和双架构包结构测试，尚未完成 TOS 7 设备安装验证或平台审核。请在授权的隔离测试环境验证安装、启停、升级及卸载。
+请使用 **1.0.1 或更新的开发者测试版**。1.0.0 的 USTAR 归档未通过官方 T02 检查，1.0.1 已改用 GNU tar。已做本地浏览器、服务和双架构包结构测试，尚未完成 TOS 7 设备安装验证或平台审核。请在授权的隔离测试环境验证安装、启停、升级及卸载。
 
 | 目标 | 应用 ID | TCP 端口 |
 | --- | --- | --- |
@@ -53,4 +53,5 @@ For drives that cannot be connected together, save the first inventory, switch d
 
 Paths are case-sensitive, without Unicode normalization. Empty directories, permissions and files omitted by the browser are out of scope. Up to 100,000 files per side and 32 MiB per inventory. Reselect folders after any change. Nothing is copied, deleted or synchronized.
 
-The AMD64 and ARM64 Debian packages are **test builds pending TOS 7 device validation**. On a trusted private LAN only, the Go service exposes embedded static content directly on the ports above. It does not use TOS account authentication or serve data from the NAS. Do not forward these ports to the internet. See [test scope](docs/testing.md). Please use [Issues](https://github.com/MyThebs/PalletProof/issues) for feedback, with synthetic file names and no personal data.
+Use 1.0.1 or later. The 1.0.0 archive format failed the official T02 check. Version 1.0.1 uses GNU tar. The AMD64 and ARM64 Debian packages are **test builds pending TOS 7 device validation**. On a trusted private LAN only, the Go service exposes embedded static content directly on the ports above. It does not use TOS account authentication or serve data from the NAS. Do not forward these ports to the internet. See [test scope](docs/testing.md). Please use [Issues](https://github.com/MyThebs/PalletProof/issues) for feedback, with synthetic file names and no personal data.
+

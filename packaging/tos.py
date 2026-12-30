@@ -8,7 +8,7 @@ import tarfile
 from urllib.parse import urlsplit
 
 NAME = 'PalletProof'
-VERSION = '1.0.0'
+VERSION = '1.0.1'
 LOCALES = ('zh-cn zh-hk en-us ko-kr ja-jp de-de fr-fr it-it es-es hu-hu pl-pl '
            'tr-tr ru-ru pt-pt cs-cz da-dk nl-nl nb-no sv-se el-gr ro-ro th-th vi-vn id-id ar-sa he-il').split()
 
@@ -182,12 +182,12 @@ esac
 
 
 def tar(entries):
-    """Fixed metadata and deterministic USTAR. Include parent directory entries explicitly."""
+    """Fixed metadata and deterministic GNU tar. Include parent directory entries explicitly."""
     buf = io.BytesIO()
     names = {'.'}
     for path in entries:
         names.update('/'.join(path.split('/')[:i]) for i in range(1, len(path.split('/'))))
-    with tarfile.open(fileobj=buf, mode='w', format=tarfile.USTAR_FORMAT) as stream:
+    with tarfile.open(fileobj=buf, mode='w', format=tarfile.GNU_FORMAT) as stream:
         for path in sorted(names | set(entries)):
             item = tarfile.TarInfo('.' if path == '.' else './' + path)
             item.uname = item.gname = 'root'
@@ -235,3 +235,4 @@ def assemble(t, meta, resources, executable, notices):
     return ar([('debian-binary', b'2.0\n'),
                ('control.tar.gz', gzip.compress(tar(ctl), mtime=0)),
                ('data.tar.gz', gzip.compress(tar(payload), mtime=0))])
+

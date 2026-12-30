@@ -1,4 +1,6 @@
-# PalletProof 1.0.0 · Test scope
+# PalletProof 1.0.1 · Test scope
+
+Version 1.0.0 could run on both Linux architectures, but failed the T02 check on its USTAR data archive. Version 1.0.1 uses GNU tar and rejects USTAR/PAX in a dedicated regression test. [Initial run](https://github.com/MyThebs/PalletProof/actions/runs/52717777075).
 
 ## Verified locally
 
@@ -21,3 +23,4 @@ Use a dedicated test volume with synthetic documents and isolated LAN access. Co
 | Upgrade and removal | No other application, mount, user content or shared file changes. The service is no longer active after removal. |
 
 TOS 7 AMD64 and ARM64 installation, the official self-test, store acceptance and update behavior are pending. This release does not claim compatibility beyond the tests above.
+

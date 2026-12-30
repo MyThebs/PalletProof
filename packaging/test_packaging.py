@@ -103,6 +103,18 @@ class PackageTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 audit.elf(files[t.root[1:] + '/bin/palletproof'][1], other.machine)
 
+    def test_reject_ustar(self):
+        import tarfile
+        import io
+        for fmt in [tarfile.USTAR_FORMAT, tarfile.PAX_FORMAT]:
+            stream = io.BytesIO()
+            with tarfile.open(fileobj=stream, mode='w', format=fmt) as tf:
+                item = tarfile.TarInfo('./test')
+                item.mode = 0o644
+                tf.addfile(item)
+            with self.assertRaisesRegex(ValueError, 'GNU tar'):
+                audit.untar(stream.getvalue())
+
     def test_bad_permissions(self):
         with self.assertRaises(ValueError):
             audit.untar(tos.tar({'test': (0o777, b'')}))
@@ -149,4 +161,5 @@ class PackageTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
+
 

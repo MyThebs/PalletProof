@@ -17,13 +17,13 @@ jobs:
             cpu: amd64
             app: palletproof-x64
             deb: palletproof-x64_x86_64.deb
-            digest: 0f8113f68451c55e452360f0e471204b2ff8abf0bb451a340b0b08f2c97b19ff
+            digest: 480b37c73dac6798597ff2fdbfccbd3bdeba4f2fb4f5bc03a5729f26339aaeff
             tool: 7d4fdc3ad5515322d1b947f344c293d66df6063a6047b1dbd57d5bdecad11234
           - os: ubuntu-24.04-arm
             cpu: arm64
             app: palletproof-arm64
             deb: palletproof-arm64_aarch64.deb
-            digest: 415054291328581b4ae4423186719d3d7b11746ac4f3e511abdbc566597882e7
+            digest: 29bfcfe9e6fe6d38739124fefc050f4e090e2ba48af305bc43def6870a0e10d0
             tool: da370ac825d04fa5bedc009065d94b077b35db9fa27dd42ae736a14686e2caa9
     env:
       CPU: ${{ matrix.cpu }}
@@ -37,7 +37,7 @@ jobs:
           set -eu
           test "$(dpkg --print-architecture)" = "$CPU"
           curl --proto '=https' -fsSL --retry 2 "https://github.com/terramaster-tos/tos-app-pkg-tools/releases/download/v1.0.3-beta/TOSAppSelfTestingTool_${CPU}" -o TOSAppSelfTestingTool
-          curl --proto '=https' -fsSL --retry 2 "https://github.com/MyThebs/PalletProof/releases/download/v1.0.0/$DEB" -o "$DEB"
+          curl --proto '=https' -fsSL --retry 2 "https://github.com/MyThebs/PalletProof/releases/download/v1.0.1/$DEB" -o "$DEB"
           echo "$TOOL_SHA  TOSAppSelfTestingTool" | sha256sum -c -
           echo "$DEB_SHA  $DEB" | sha256sum -c -
           chmod u+x TOSAppSelfTestingTool

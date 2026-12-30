@@ -73,6 +73,8 @@ def untar(content):
     result, seen = {}, set()
     with tarfile.open(fileobj=io.BytesIO(content), mode='r:') as archive:
         for item in archive:
+            # TerraMaster self-test T02 rejects USTAR/PAX headers even for short paths.
+            require(content[item.offset+257:item.offset+265] == tarfile.GNU_MAGIC, "Expected GNU tar member")
             path = item.name.removeprefix('./')
             require(path not in seen and not path.startswith('/') and '..' not in PurePosixPath(path).parts,
                     'Invalid archive path')
@@ -151,3 +153,4 @@ def verify(data, t, meta, files):
                 port=t.port, language_sections=len(LOCALES), ui_languages=['zh-cn', 'en-us'],
                 files=len(entries), source_assets_verified=True, service_unit_verified=True,
                 lifecycle_scripts_verified=4, nginx=False, share_folders=False)
+
