@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>归盘核对 · PalletProof</title><link rel="icon" type="image/png" href="./icon.png">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f32;--green:#0b645b;--mint:#e6f2ec;--slate:#536b6e;--line:#d8e2df;--bg:#f4f7f6;--paper:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,.bound,footer{width:min(1140px,92%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.flex,.bound,.tools,footer,nav,.name,.path,.boxline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between,.bound,footer{justify-content:space-between}
+.bound{min-height:73px;padding:12px 0}
+.brand{font-size:18px;letter-spacing:.02em;font-weight:730;gap:11px;flex-wrap:nowrap}
+.brand svg{width:38px;height:38px}
+.brand small{font-size:13px;color:#5d7474;letter-spacing:.02em;font-weight:520}
+.tag{font-size:12px;border-radius:6px;padding:4px 9px;font-weight:620;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:var(--mint);color:var(--green)}
+.demo{background:#fff2da;color:#895516}
+button,input{font:inherit;color:inherit;font-size:14px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #c5d4d0;border-radius:8px;min-height:37px;padding:7px 13px;background:#fff;cursor:pointer;font-weight:570;line-height:1.35}
+button:hover{background:var(--mint);border-color:#84a99c}button:disabled{opacity:.52;cursor:default}
+.primary{background:var(--green);color:white;border-color:transparent}.primary:hover{background:#054c45}
+.quiet{background:transparent;border-color:transparent;color:var(--green);padding-inline:7px}
+:focus-visible{outline:3px solid #e59d53;outline-offset:3px}
+svg{width:18px;height:18px;flex-shrink:0;display:block}
+h1,h2,h3,p{margin:0}h1{font-weight:690;letter-spacing:-.035em;font-size:clamp(26px,3.4vw,36px);line-height:1.25}h2{font-size:19px}h3{margin-top:17px;font-size:16px}
+p,.sub,small,footer{color:var(--slate)}p{line-height:1.65;margin-top:6px;font-size:14px}
+.intro{margin:31px 0 20px;gap:12px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;position:relative}
+.side,.results,dialog{background:var(--paper);border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 3px #18464306}
+.side{padding:20px 24px 16px;min-width:0}
+.name{font-size:14px;color:var(--green);font-weight:660}
+.name i{display:inline-grid;place-items:center;font:700 12px/1 system-ui;width:22px;height:22px;border-radius:6px;color:#fff;background:var(--green)}
+.side:nth-child(2) .name{color:#844c1d}.side:nth-child(2) .name i{background:#a55f21}
+.boxline{gap:15px;flex-wrap:nowrap;margin:14px 0 19px}
+.boxline div{min-width:0}.boxline svg{width:51px;height:48px}.boxline h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px}.boxline p{margin-top:2px;font-size:13px}
+.swap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:white;box-shadow:0 3px 7px #16423e0e;padding:10px;color:var(--green)}
+.tools{gap:8px}.tools button{font-size:13px}.guide{margin:13px 0 22px;gap:18px;font-size:13px;color:var(--slate)}#state{flex:1;min-width:180px}
+.results{overflow:hidden}.rtitle{padding:20px 24px 12px}
+nav{gap:6px;padding:4px 24px 17px}
+nav button{padding:6px 10px;font-size:13px;border-color:transparent;color:var(--slate)}
+nav button[aria-pressed=true]{background:var(--ink);color:white}
+nav b{font-weight:620}
+.bar{height:6px;border-radius:5px;display:flex;overflow:hidden;gap:2px;margin:2px 24px 12px;background:#edf2ef}.bar i{min-width:3px}
+input[type=search]{border:none;outline:none;min-width:0;width:100%;background:transparent}
+.search{background:#f6f8f7;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;gap:8px;padding:8px 12px;width:min(230px,100%)}
+.search:focus-within{border-color:var(--green);box-shadow:0 0 0 2px #0b645b29}
+table{border-collapse:collapse;width:100%;font-size:14px;table-layout:fixed}
+th,td{padding:12px 14px;border-top:1px solid #e5ece9;text-align:right;overflow-wrap:anywhere}
+th{text-align:right;font-weight:530;background:#f5f8f7;font-size:13px;color:var(--slate)}
+th:first-child,td:first-child{text-align:left;width:46%;padding-left:24px}
+td:nth-child(2),th:nth-child(2){width:22%;text-align:left}
+th:last-child,td:last-child{padding-right:24px}
+tr:hover{background:#fafcfb}
+.path{flex-wrap:nowrap}.path svg{color:#64877f}.path bdi{font-weight:530;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}.path small{font-size:12px;display:block;overflow-wrap:anywhere;white-space:pre-wrap}
+.path div{min-width:0}
+.mark{display:inline-block;border-radius:99px;width:8px;height:8px;flex-shrink:0;background:var(--c)}
+td .tag{color:var(--fg);background:var(--soft)}
+.paging{padding:15px 24px;border-top:1px solid var(--line);color:var(--slate);font-size:13px}
+.paging button{min-height:30px;padding:4px 10px}
+#alert{color:#8e3422;font-size:14px;line-height:1.65}
+#alert:not(:empty){padding:12px 14px;border-radius:9px;margin-bottom:17px;background:#fff0e9}
+footer{font-size:13px;margin:17px auto 38px}a{color:var(--green);text-underline-offset:3px}
+dialog{color:inherit;width:min(590px,92%);border:0;padding:26px;max-height:86dvh}
+dialog::backdrop{background:#0e292f80}
+.empty{padding:40px 20px;text-align:center;color:var(--slate)}
+progress{width:min(100%,280px);accent-color:var(--green);display:block;margin:5px 0}
+[hidden]{display:none!important}
+@media(max-width:900px){.side{padding:16px 20px}.tools button{padding:6px 8px}.tools{gap:4px}.boxline h2{font-size:18px}.tooltext{display:none}.bound{min-height:60px}}
+@media(max-width:740px){.pair{grid-template-columns:minmax(0,1fr);gap:16px}.swap{left:auto;right:18px;transform:translateY(-50%) rotate(90deg)}.brand small,header .tag{display:none}.boxline{margin:8px 0 12px}.boxline svg{width:42px}.intro{margin:22px 0 15px}.rtitle,nav,.paging{padding:14px 14px}.bar{margin-inline:14px}nav{gap:2px}nav button{padding:6px 8px}.bound .flex{gap:4px}.bound button{padding:6px}.guide{gap:10px}.rtitle .search{width:100%}th{display:none}table,tbody{display:block}tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;border-top:1px solid var(--line);padding:12px 14px}td,td:first-child,td:nth-child(2),td:last-child{border:0;width:auto;text-align:left;padding:0}td:first-child{grid-column:1/-1}td:nth-child(2){grid-column:1/-1;margin:5px 0}td[data-side]{font-size:13px;color:var(--slate)}td[data-side]::before{content:attr(data-side)' · '}.tag{white-space:normal}.paging{gap:9px}}
+@media(max-width:400px){.bound{gap:5px}.brand{font-size:16px;gap:4px}.brand svg{width:30px}.side{padding:14px}.tools button{font-size:12px;padding:6px}.boxline h2{font-size:17px}.bound button{font-size:13px;gap:3px}}
+</style></head>
+<body>
+<header><div class="bound"><div class="flex brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<rect x="14" y="14" width="484" height="484" rx="124" fill="#123e3e"/>
+<path d="M99 111h105c16 0 20 7 32 21l21 25h150c18 0 28 12 28 28v111H77V136c0-14 8-25 22-25Z" fill="#ffb46c"/>
+<path d="M77 225c0-16 12-29 28-29h302c16 0 28 13 28 29v140c0 21-16 37-37 37H114c-21 0-37-16-37-37Z" fill="#f7f6df"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="28"><path d="M142 267h71m-71 61h38" stroke="#148179"/><path d="m245 304 42 40 79-90" stroke="#123e3e"/></g>
+</svg><span id="brand">归盘核对</span><small id="brand2">PalletProof</small></div><div class="flex"><span class="tag" id="local"></span><button id="lang" class="quiet" type="button">English</button><button id="help"></button></div></div></header>
+<main>
+<div class="intro flex between"><div><div class="flex"><h1 id="title"></h1><span class="tag demo" id="demo"></span></div><p id="deck"></p></div><div class="flex"><button id="sample" class="quiet"></button><button id="clear"></button></div></div>
+<div class="pair"><div class="side" id="a"></div><div class="side" id="b"></div><button class="swap" id="swap"></button></div>
+<div class="guide flex between"><div id="state" role="status"></div><div class="flex"><button id="verify" class="primary"></button><button id="report"></button></div></div>
+<div role="alert" id="alert"></div>
+<section class="results" aria-labelledby="resultTitle">
+<div class="rtitle flex between"><h2 id="resultTitle"></h2><label class="search"><span id="mag"></span><input id="query" type="search" spellcheck="false" maxlength="512" autocomplete="off"></label></div>
+<div class="bar" id="bar" aria-hidden="true"></div>
+<nav id="filters"></nav>
+<table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table>
+<div id="empty" class="empty"></div><div id="pages" class="flex between paging"></div>
+</section>
+<input id="dir" type="file" webkitdirectory multiple hidden>
+<input id="json" type="file" accept="application/json,.json" hidden>
+</main><footer><span id="foot"></span><a href="https://github.com/MyThebs/PalletProof/issues" rel="noreferrer" target="_blank" id="support"></a></footer>
+<dialog id="info" aria-labelledby="ihead"><div class="flex between"><h2 id="ihead"></h2><button id="close"></button></div><div id="more"></div></dialog>
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id)
+let en=false, sources=[null,null], items=[], chosen='all', page=0, demo=false, work=null, busy=false
+const tr=(cn,us)=>en?us:cn
+const paths={
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 018 0v3m-4 4v3',
+ add:'M3 7V5h7l2 2h9v13H3zM8 13h8m-4-4v8',
+ bin:'M3 6h18m-15 0 1 15h10l1-15m-8 4v7m4-7v7M9 6V3h6v3',
+ read:'M4 14v6h16v-6M12 16V3m-5 5 5-5 5 5',
+ save:'M4 15v5h16v-5M12 15V3M7 10l5 5 5-5',
+ swap:'M3 8h17l-5-5M21 16H4l5 5',search:'M17 10a7 7 0 11-14 0 7 7 0 0114 0Zm-2 5 6 6',
+ help:'M22 12A10 10 0 112 12a10 10 0 0120 0ZM9 9a3 3 0 116 0c0 3-3 2-3 5m0 3v.2',
+ file:'M5 3h9l5 5v13H5zM14 3v5h5M9 12h6M9 16h4',
+ check:'m5 12 4 4 10-10M3 5V3h4m10 0h4v4m0 10v4h-4M7 21H3v-4',
+ stop:'M6 6h12v12H6z', close:'M6 6l12 12M6 18 18 6'
+}
+const svg=n=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>'
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const folder=i=>'<svg aria-hidden="true" viewBox="0 0 60 54"><path d="M4 12q0-6 6-6h13l7 7h20q6 0 6 5v25q0 6-6 6H10q-6 0-6-6z" fill="'+(i?'#b06221':'#0e645a')+'"/><path d="M10 17h41v23H10z" fill="white"/><path d="M2 24q0-3 4-3h48q4 0 4 3l-3 21q-1 4-6 4H10q-4 0-5-4z" fill="'+(i?'#f5b371':'#67b6a4')+'"/><path d="M13 30h16m-16 6h10" stroke="'+(i?'#8c4c19':'#0b514a')+'" stroke-width="3" stroke-linecap="round"/></svg>'
+const K=['missing','extra','different','error','pending','equal']
+const colors=['#c54e38','#8672c6','#dd901d','#af475b','#718694','#16806e']
+const fg=['#9c321c','#6846a1','#8a5110','#9e324a','#48616f','#106755']
+const bg=['#fcece6','#f2edff','#fff3da','#fce6ee','#edf2f5','#e3f6ef']
+const label=k=>({all:tr('全部','All'),missing:tr('备份缺失','Missing'),extra:tr('备份独有','Extra'),different:tr('有差异','Changed'),error:tr('读取失败','Read error'),pending:tr('同尺寸待核','Unverified'),equal:tr('内容相同','Identical')})[k]
+const side=i=>i?tr('备份','Backup'):tr('原件','Source')
+function size(v){
+ if(v==null)return '—'
+ let i=0
+ while(v>=1024&&i<5){v/=1024;i++}
+ return (i?v.toFixed(v<10?2:1):v)+' '+['B','KiB','MiB','GiB','TiB','PiB'][i]
+}
+const cap=100000, maxbytes=33554432
+function validLabel(s){
+ return typeof s==='string'&&s.length>0&&s.length<=4096&&!/[\x00-\x1f\x7f\\\u202a-\u202e\u2066-\u2069]/.test(s)&&s!=='.'&&s!=='..'&&!s.includes('/')
+}
+function source(name,records,kind){
+ if(!validLabel(name)||records.length>cap||records.length===0)throw Error('shape')
+ const data=new Map()
+ let total=0
+ for(const x of records){
+  if(typeof x.path!=='string'||x.path.length>4096||!x.path.split('/').every(validLabel)||data.has(x.path)||!Number.isSafeInteger(x.size)||x.size<0||!Number.isSafeInteger(x.mtime)||Math.abs(x.mtime)>8640000000000000)throw Error('record')
+  total+=x.size
+  if(!Number.isSafeInteger(total))throw Error('size')
+  data.set(x.path,{size:x.size,mtime:x.mtime,file:kind==='manifest'?null:x.file})
+ }
+ return {name,kind,data,total}
+}
+function fromFiles(list){
+ if(!list.length||list.length>cap)throw Error('folder')
+ const root=list[0].webkitRelativePath.split('/')[0]
+ return source(root,list.map(file=>{
+  const p=file.webkitRelativePath
+  if(!p.startsWith(root+'/'))throw Error('root')
+  return {path:p.slice(root.length+1),size:file.size,mtime:file.lastModified,file}
+ }),'folder')
+}
+async function fromManifest(file){
+ if(file.size>maxbytes)throw Error('size')
+ const o=JSON.parse(await file.text())
+ if(!o||o.format!=='PalletProof/1'||!Array.isArray(o.files)||o.files.length!==o.count||o.sample!==false)throw Error('format')
+ const data=source(o.name,o.files,'manifest')
+ if(o.bytes!==data.total)throw Error('total')
+ return data
+}
+function example(){
+ const t=1796918400000
+ const data=[
+ ['Camera/DSC_1051.RAW',36659120,36659120],
+ ['Camera/DSC_1052.RAW',35941980,null],
+ ['Camera/DSC_1053.RAW',35591224,35591224],
+ ['Exports/cover.tif',19213982,1585712],
+ ['Exports/proof.pdf',766981,766981],
+ ['Edits/color.xmp',4009,4009],
+ ['Edits/color-old.xmp',null,3872],
+ ['Edits/index.txt',305,305],
+ ['Sound/field-02.wav',2263868,2263868],
+ ['Sound/field-01.wav',2136981,2136981],
+ ['Notes/shots.md',1675,1675],
+ ['Camera/DSC_1051.xmp',11765,11765]]
+ sources=[0,1].map(i=>source(i?'NAS_Studio_02':'Studio_02',data.filter(x=>x[1+i]!=null).map(x=>({path:x[0],size:x[1+i],mtime:t+(x[0]==='Edits/color.xmp'?i*3600000:0)})),'sample'))
+ demo=true
+ compare()
+}
+function compare(){
+ chosen='all';page=0;$('query').value='';$('alert').textContent=''
+ items=[]
+ if(sources.every(Boolean)){
+  const [a,b]=sources.map(s=>s.data)
+  for(const p of new Set([...a.keys(),...b.keys()])){
+   const x=a.get(p),y=b.get(p)
+   items.push({path:p,a:x,b:y,status:!y?'missing':!x?'extra':x.size!==y.size?'different':'pending'})
+  }
+  items.sort((x,y)=>K.indexOf(x.status)-K.indexOf(y.status)||x.path.localeCompare(y.path))
+ }
+ render()
+}
+function download(name,obj){
+ const blob=new Blob([JSON.stringify(obj)],{type:'application/json'})
+ if(name.startsWith('inventory')&&blob.size>maxbytes){$('alert').textContent=tr('清单大于 32 MiB，请分子目录导出。','Manifest exceeds 32 MiB. Choose a smaller subfolder.');return}
+ const url=URL.createObjectURL(blob),a=document.createElement('a')
+ a.href=url;a.download=name;a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+function manifest(i){
+ const s=sources[i]
+ if(!s||demo)return
+ const files=Array.from(s.data,([path,{size,mtime}])=>({path,size,mtime}))
+ download('inventory-'+(i?'B':'A')+'.json',{format:'PalletProof/1',name:s.name,sample:false,count:files.length,bytes:s.total,files})
+}
+function report(){
+ if(!items.length||work)return
+ download((demo?'sample-':'')+'palletproof-report.json',{format:'PalletProof-report/1',sample:demo,created:new Date().toISOString(),
+ sources:sources.map(s=>({name:s.name,kind:s.kind,bytes:s.total,count:s.data.size})),
+ scope:'All selected relative paths. Only equal means byte-for-byte verified. Times are metadata only.',
+ rows:items.map(({path,a,b,status,offset})=>({path,status,source:a?[a.size,a.mtime]:null,backup:b?[b.size,b.mtime]:null,firstDifferentByte:offset}))})
+}
+let target=0
+async function loadSelection(e){
+ const files=Array.from(e.target.files)
+ e.target.value=''
+ if(!files.length||busy||work)return
+ const i=target
+ busy=true;render()
+ try{
+  const next=e.target.id==='dir'?fromFiles(files):await fromManifest(files[0])
+  if(demo)sources=[null,null]
+  sources[i]=next;demo=false;compare()
+ }catch{
+  $('alert').textContent=tr('没能读取所选内容。请确认文件夹非空且不超过 10 万个文件，或导入归盘核对的原始 JSON 清单。已保留上次结果。','Could not load this selection. Use a nonempty folder of up to 100,000 files or an original PalletProof inventory. Previous results kept.')
+ }finally{busy=false;render()}
+}
+const canCheck=()=>!demo&&sources.every(s=>s?.kind==='folder')
+function eligible(x){return x.status==='pending'||x.status==='error'}
+const pause=()=>new Promise(done=>setTimeout(done,0))
+async function verify(){
+ if(work){work.stop=true;return}
+ if(!canCheck()||busy)return
+ const queue=items.filter(eligible)
+ if(!queue.length)return
+ const run=work={stop:false,n:0,total:queue.length}
+ chosen='all';page=0;$('query').value='';render()
+ let last=0
+ try{
+  for(const x of queue){
+   if(run.stop)break
+   const a=x.a.file,b=x.b.file
+   let diff,failed=false
+   try{
+    for(let start=0;start<a.size||start===0;start+=1048576){
+     if(run.stop)break
+     const end=Math.min(a.size,start+1048576)
+     const [l,r]=await Promise.all([a,b].map(f=>f.slice(start,end).arrayBuffer().then(buf=>new Uint8Array(buf))))
+     if(l.length!==end-start||r.length!==end-start)throw Error('short')
+     for(let j=0;j<l.length;j++)if(l[j]!==r[j]){diff=start+j;break}
+     if(diff!==undefined)break
+    }
+   }catch{failed=true}
+   if(run.stop)break
+   x.status=failed?'error':diff!==undefined?'different':'equal'
+   if(diff!==undefined)x.offset=diff
+   run.n++
+   if(performance.now()-last>160){last=performance.now();statusLine();await pause()}
+  }
+ }finally{
+  work=null
+  items.sort((a,b)=>K.indexOf(a.status)-K.indexOf(b.status))
+  render()
+  if(run.stop)$('alert').textContent=tr('已停止。已完成的结果保留，可继续核对剩余文件。','Stopped. Completed checks are kept. Start again to continue.')
+ }
+}
+
+function panel(i){
+ const s=sources[i],id=i?'b':'a', sideName=i?tr('备份目录','Backup'):tr('原件目录','Source')
+ const actions=(action,title,icon,off=false,cls='')=>'<button class="'+cls+'" data-action="'+action+'" data-i="'+i+'" '+(busy||work||off?'disabled':'')+'>'+svg(icon)+title+'</button>'
+ const how=s?({manifest:tr('清单','Inventory'),folder:tr('文件夹','Folder'),sample:tr('示例','Sample')})[s.kind]:''
+ $(id).innerHTML='<div class="flex between"><div class="name"><i>'+id.toUpperCase()+'</i>'+sideName+'</div>'+
+ (s?'<span class="sub">'+how+'</span>':'')+'</div><div class="boxline">'+folder(i)+'<div><h2>'+esc(s?s.name:tr('等待选择','Choose data'))+'</h2><p>'+
+ (s?s.data.size+tr(' 个文件',' files')+'　·　'+size(s.total):tr('选择非空目录，或读取之前的清单','Use a folder or a saved inventory'))+
+ '</p></div></div><div class="tools">'+actions('dir',tr('选文件夹','Folder'),'add')+actions('json',tr('导入清单','Load list'),'read')+(s&&!demo?actions('out',tr('存清单','Save list'),'save',false,'quiet'):'')+'</div>'
+}
+function statusLine(){
+ let s
+ if(work)s=tr('正在比对同尺寸文件 ','Comparing equal-sized pairs ')+work.n+' / '+work.total+'<progress value="'+work.n+'" max="'+work.total+'"></progress>'
+ else if(busy)s=tr('正在读入…','Reading…')
+ else if(demo)s=tr('这里是模拟清单。选择任意一侧会清空示例。','Sample inventories. Choosing either side clears both examples.')
+ else if(!sources.every(Boolean))s=tr('可先存单侧清单，换盘后再导入核对。','Save one inventory first if you need to switch drives.')
+ else if(!canCheck())s=tr('清单只记录元数据。两侧都选择文件夹，才能核对内容。','Inventories contain metadata only. Select two folders to verify the bytes.')
+ else if(items.some(eligible))s=tr('同尺寸仍可能有差异。逐字节核对会读取两侧文件，随时可停。','Same size can hide changes. Byte checks read both copies and can be stopped.')
+ else s=tr('没有待核对的同尺寸文件。请查看下方各类结果。','No equal-sized pairs left to check. Review each category below.')
+ $('state').innerHTML=s
+}
+function stats(){
+ const counts=Object.fromEntries(K.map(k=>[k,0]))
+ for(const x of items)counts[x.status]++
+ $('filters').innerHTML=['all',...K].filter(k=>k!=='error'||counts.error).map(k=>'<button data-filter="'+k+'" aria-pressed="'+(chosen===k)+'">'+(k==='all'?'':'<i class="mark" style="--c:'+colors[K.indexOf(k)]+'"></i>')+label(k)+' <b>'+(k==='all'?items.length:counts[k])+'</b></button>').join('')
+ $('bar').innerHTML=K.map((k,i)=>counts[k]?'<i style="flex:'+counts[k]+';background:'+colors[i]+'"></i>':'').join('')
+ $('resultTitle').textContent=tr('核对结果','Results')+(items.length?'  ·  '+items.length+tr(' 条路径',' paths'):'')
+}
+function list(){
+ const q=$('query').value.trim().toLowerCase(),selection=items.filter(x=>(chosen==='all'||x.status===chosen)&&(!q||x.path.toLowerCase().includes(q)))
+ const n=selection.length,pages=Math.max(Math.ceil(n/40),1)
+ page=Math.min(Math.max(page,0),pages-1)
+ $('rows').innerHTML=selection.slice(page*40,page*40+40).map(x=>{
+  const i=K.indexOf(x.status),p=x.path,last=p.lastIndexOf('/')
+  const path='<div class="path">'+svg('file')+'<div><bdi>'+esc(p.slice(last+1))+'</bdi>'+(last<0?'':'<small>'+esc(p.slice(0,last+1))+'</small>')+'</div></div>'
+  const reason=x.status==='different'?(x.offset===undefined?tr('大小不同','Size mismatch'):tr('字节差异 · 偏移 ','Byte offset ')+x.offset):label(x.status)
+  const mt=x.a&&x.b&&x.a.mtime!==x.b.mtime?'<br><small>'+tr('修改时间不同','Times differ')+'</small>':''
+  function cell(j,f){return '<td data-side="'+side(j)+'" title="'+(f?f.size+' B · '+new Date(f.mtime).toISOString():'')+'">'+size(f?.size)+'</td>'}
+  return '<tr><td>'+path+'</td><td><span class="tag" style="--fg:'+fg[i]+';--soft:'+bg[i]+'">'+reason+'</span>'+mt+'</td>'+cell(0,x.a)+cell(1,x.b)+'</tr>'
+ }).join('')
+ $('empty').hidden=!!n
+ $('empty').textContent=items.length?tr('没有符合当前条件的路径','No matching paths'):tr('选好两侧后，自动开始核对。','Select both sides to start.')
+ $('pages').hidden=!n
+ $('pages').innerHTML='<span>'+(1+page*40)+' – '+Math.min(page*40+40,n)+' / '+n+'</span><div class="flex"><button id="prev" '+(page?'':'disabled')+'>'+tr('上一页','Prev')+'</button><button id="next" '+(page+1<pages?'':'disabled')+'>'+tr('下一页','Next')+'</button></div>'
+ $('prev').onclick=()=>{page--;list()};$('next').onclick=()=>{page++;list()}
+}
+function render(){
+ document.documentElement.lang=en?'en':'zh-CN'
+ $('brand').textContent=tr('归盘核对','PalletProof')
+ $('brand2').textContent=tr('PalletProof','1.0')
+ $('local').innerHTML=svg('lock')+tr('本地只读','Local · Read only')
+ $('lang').textContent=tr('English','中文')
+ $('help').innerHTML=svg('help')+tr('帮助','Help')
+ $('title').textContent=tr('核对两份文件夹','Compare two folders')
+ $('demo').hidden=!demo;$('demo').textContent=tr('演示数据','Sample data')
+ $('deck').textContent=tr('按相对路径查漏，确认备份和原件是否一致。文件不会上传。','Check what made it to the backup by relative path. Your files stay in the browser.')
+ $('sample').hidden=demo;$('sample').textContent=tr('载入示例','Example')
+ $('clear').innerHTML=svg('bin')+tr('清空本页','Clear')
+ $('swap').innerHTML=svg('swap');$('swap').title=tr('交换原件和备份','Swap sides');$('swap').setAttribute('aria-label',$('swap').title)
+ for(const e of ['clear','swap','sample'])$(e).disabled=!!work||busy
+ $('verify').innerHTML=work?svg('stop')+tr('停止核对','Stop'):svg('check')+tr('逐字节核对','Verify bytes')
+ $('verify').disabled=!work&&(busy||!canCheck()||!items.some(eligible))
+ $('report').innerHTML=svg('save')+(demo?tr('导出示例报告','Sample report'):tr('导出全部报告','Full report'))
+ $('report').disabled=!!work||busy||!items.length
+ $('mag').innerHTML=svg('search');$('query').placeholder=tr('搜索文件名或路径','Search paths')
+ $('query').setAttribute('aria-label',$('query').placeholder)
+ $('cols').innerHTML=[tr('相对路径','Relative path'),tr('核对状态','Status'),side(0),side(1)].map(s=>'<th scope="col">'+s+'</th>').join('')
+ $('foot').textContent=tr('清单与报告含文件名和路径，请妥善保管。','Inventory and report downloads include paths. Keep them private.')
+ $('support').textContent=tr('使用反馈 · GitHub ↗','Feedback · GitHub ↗')
+ panel(0);panel(1);statusLine();stats();list()
+}
+
+function help(){
+ $('ihead').textContent=tr('如何核对备份','Checking a backup')
+ $('close').innerHTML=svg('close')+tr('关闭','Close')
+ const guide=[
+ [tr('01　选择原件和备份','01　Select two roots'),tr('在电脑上先把 NAS 共享目录挂载为磁盘。用新版 Chrome 或 Edge 选择两侧对应的非空文件夹。浏览器会显示“上传”提示，本页只在本地读取。选第一份真实数据时自动清空演示。','Mount the NAS share on your computer first. Select two nonempty folders in a recent desktop Chrome or Edge. The browser may say “upload”. This page reads locally. The first selection replaces both examples.')],
+ [tr('02　分清缺失与差异','02　Review paths'),tr('去掉最外层目录名，再逐字匹配相对路径。大小写或字符编码形式不同的名字会分列。时间不同只作提醒。空目录、权限和浏览器未列出的文件不在核对范围内。','Roots are ignored. Paths are matched exactly, including case and Unicode forms. Timestamp differences are informational. Empty directories, permissions and files omitted by the browser are outside the check.')],
+ [tr('03　确认内容','03　Verify content'),tr('两侧都是文件夹时，按 1 MiB 分块逐字节读取同尺寸文件。首个差异偏移从 0 起算。遇到读取失败可重试。目录有变化请重新选择。这里只列差异，不复制或删除文件。','With two live folders, compare equal-sized pairs in 1 MiB chunks. The first different byte is zero-based. Retry read errors. Reselect after changes. No file is copied or deleted.')],
+ [tr('04　两块盘不能同时连接？','04　Switching drives'),tr('先存原件清单。换盘后导入清单，选择备份目录。JSON 清单仅记录路径、尺寸、修改时间等元数据，不能证明文件内容相同。报告包含全部结果，不受搜索和筛选影响。','Save a source inventory first. Switch drives, load that JSON and choose the backup. Only metadata such as paths, sizes and times is saved. A list cannot prove byte equality. Reports cover every row, regardless of filters.')],
+ [tr('限制和隐私','Limits and privacy'),tr('每侧 10 万个文件，清单最大 32 MiB。不接收重名路径、空路径段、反斜杠、控制符或双向排版控制符。清空本页仅清除本次选择。关闭或刷新后不会恢复进度。点击反馈会打开外部页面，请勿公开私人路径。','Up to 100,000 files per side and 32 MiB per inventory. Duplicate paths, empty segments, backslashes, control and bidi formatting characters are rejected. Clear only resets the selection. Closing or refreshing discards progress. Feedback opens an external site. Do not post private paths.')]]
+ $('more').innerHTML=guide.map(([h,s])=>'<h3>'+h+'</h3><p>'+s+'</p>').join('')
+ $('info').showModal()
+}
+$('dir').onchange=loadSelection;$('json').onchange=loadSelection
+$('filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;chosen=b.dataset.filter;page=0;stats();list()}
+document.querySelector('.pair').onclick=e=>{
+ const b=e.target.closest('[data-i]')
+ if(!b||busy||work)return
+ const {action,i}=b.dataset;target=Number(i)
+ if(action==='out')manifest(target)
+ else $(action).click()
+}
+$('query').oninput=()=>{page=0;list()}
+$('sample').onclick=example
+$('clear').onclick=()=>{demo=false;sources=[null,null];compare()}
+$('swap').onclick=()=>{sources.reverse();compare()}
+$('lang').onclick=()=>{en=!en;render()}
+$('verify').onclick=verify;$('report').onclick=report
+$('help').onclick=help;$('close').onclick=()=>$('info').close()
+example()
+if(location.pathname==='/help')help()
+</script>
+</body></html>
